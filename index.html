@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คำนวณเงินเดือน 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #222f45;
+    --accent: #f59e0b;
+    --accent2: #fbbf24;
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --glow: rgba(245,158,11,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,158,11,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,158,11,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 40px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24, #fcd34d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header p { color: var(--muted); font-size: 14px; }
+
+  .month-nav {
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; margin-bottom: 28px;
+  }
+  .month-nav button {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); width: 40px; height: 40px; border-radius: 10px;
+    cursor: pointer; font-size: 18px; transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .month-nav button:hover { background: var(--surface3); border-color: var(--accent); color: var(--accent); }
+  .month-title { font-size: 1.4rem; font-weight: 700; color: var(--accent); min-width: 180px; text-align: center; }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .calendar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .calendar-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+  .day-name { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 6px 0; }
+  .day-name.sun { color: #f87171; }
+  .day-name.sat { color: #60a5fa; }
+
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+
+  .day-cell {
+    aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 13px;
+    cursor: pointer; transition: all .18s; border: 1.5px solid transparent;
+    position: relative; min-height: 52px;
+  }
+  .day-cell:hover:not(.empty) { border-color: var(--accent); background: rgba(245,158,11,0.08); }
+  .day-cell.empty { cursor: default; pointer-events: none; }
+  .day-cell.sunday { color: #f87171; }
+  .day-cell.saturday { color: #60a5fa; }
+  .day-cell.holiday { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.3); }
+  .day-cell.worked { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); }
+  .day-cell.work-holiday { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); }
+  .day-cell.absent { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.5); }
+  .day-cell.leave, .day-cell.sick { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.4); }
+  .day-cell.today { box-shadow: 0 0 0 2px var(--accent); }
+
+  .day-num { font-size: 14px; font-weight: 700; }
+  .day-icon { font-size: 10px; margin-top: 2px; }
+
+  .right-panel { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  
+  .stat-row {
+    display: flex; justify-content: space-between; padding: 8px 12px;
+    background: var(--surface2); border-radius: 10px; margin-bottom: 6px; font-size: 13px;
+  }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--accent); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.purple { color: var(--purple); }
+
+  .total-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(251,191,36,0.08));
+    border: 1px solid rgba(245,158,11,0.35); border-radius: 14px; padding: 20px; text-align: center;
+  }
+  .total-amount { font-size: 2.2rem; font-weight: 900; color: var(--accent); }
+  .income-line { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .income-amount.pos { color: var(--green); }
+  .income-amount.neg { color: var(--red); }
+  
+  .tab-row { display: flex; gap: 6px; margin-bottom: 16px; background: var(--surface2); padding: 4px; border-radius: 10px; }
+  .tab-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 7px; border-radius: 8px; cursor: pointer; transition: all .18s; }
+  .tab-btn.active { background: var(--surface3); color: var(--text); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  
+  .ctx-menu {
+    position: fixed; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.6); z-index: 999; min-width: 180px;
+  }
+  .ctx-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .ctx-item:hover { background: var(--surface3); }
+
+  .diligence-box { border-radius: 12px; padding: 14px; margin-top: 10px; }
+  .diligence-box.full { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); }
+  .diligence-box.partial { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); }
+  .diligence-box.none { background: rgba(148,163,184,0.08); border: 1px solid rgba(148,163,184,0.15); }
+
+  .penalty-box { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 10px; padding: 10px 14px; font-size: 12px; margin-top: 6px; }
+  .penalty-row { display: flex; justify-content: space-between; padding: 3px 0; }
+
+  .net-box { border-radius: 12px; padding: 14px; text-align: center; margin-top: 14px; }
+  .net-box.positive { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); }
+  .net-box.negative { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); }
+  .net-value { font-size: 1.6rem; font-weight: 900; }
+  .net-value.positive { color: var(--green); }
+  .net-value.negative { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-badge">ระบบคำนวณรายได้</div>
+    <h1>📊 Salary Tracker 2569</h1>
+    <p>ค่าแรงรายวัน · วันหยุดบริษัท · เบี้ยขยัน · รายจ่าย</p>
+  </div>
+
+  <div class="month-nav">
+    <button id="prevMonth">‹</button>
+    <div class="month-title" id="monthTitle"></div>
+    <button id="nextMonth">›</button>
+  </div>
+
+  <div id="periodText" style="text-align:center; margin-bottom:20px; font-size:12px; color:var(--blue)"></div>
+
+  <div class="main-grid">
+    <div class="calendar-card">
+        <div class="calendar-header">
+            <div class="day-name sun">อา</div>
+            <div class="day-name">จ</div>
+            <div class="day-name">อ</div>
+            <div class="day-name">พ</div>
+            <div class="day-name">พฤ</div>
+            <div class="day-name">ศ</div>
+            <div class="day-name sat">ส</div>
+        </div>
+        <div class="calendar-grid" id="calGrid"></div>
+    </div>
+
+    <div class="right-panel">
+        <div class="card">
+            <div class="tab-row">
+                <button class="tab-btn active" onclick="switchTab('summary')">สรุป</button>
+                <button class="tab-btn" onclick="switchTab('income')">รายได้</button>
+                <button class="tab-btn" onclick="switchTab('expense')">รายจ่าย</button>
+                <button class="tab-btn" onclick="switchTab('net')">สุทธิ</button>
+            </div>
+
+            <div class="tab-content active" id="tab-summary">
+                <div class="stat-row"><span>วันทำงานปกติ</span><span id="s-work" class="stat-value green">0 วัน</span></div>
+                <div class="stat-row"><span>ทำงานวันหยุด (x2)</span><span id="s-holiday-work" class="stat-value amber">0 วัน</span></div>
+                <div class="stat-row"><span>วันหยุดบริษัท</span><span id="s-holidays" class="stat-value red">0 วัน</span></div>
+                <div class="stat-row"><span>ขาดงาน</span><span id="s-absent" class="stat-value red">0 วัน</span></div>
+                <div id="diligence-display"></div>
+                <div id="penalty-display"></div>
+            </div>
+
+            <div class="tab-content" id="tab-income">
+                <div id="income-breakdown"></div>
+                <div class="total-box" style="margin-top:14px;">
+                    <div class="total-amount" id="total-income-display">฿0</div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="tab-expense">
+                <div style="display:flex; gap:5px; margin-bottom:10px">
+                    <input type="text" id="exp-name" placeholder="ชื่อรายการ" style="flex:2; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:#fff">
+                    <input type="number" id="exp-amount" placeholder="บาท" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:#fff">
+                    <button onclick="addExpense()" style="padding:8px 15px; border-radius:8px; background:var(--accent); border:none; cursor:pointer">+</button>
+                </div>
+                <div id="expense-list"></div>
+            </div>
+
+            <div class="tab-content" id="tab-net">
+                <div id="net-breakdown"></div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="ctx-menu" id="ctxMenu" style="display:none">
+  <div class="ctx-item" onclick="setDay('worked')">✅ ทำงานปกติ</div>
+  <div class="ctx-item" onclick="setDay('work-holiday')">⭐ ทำงานวันหยุด (x2)</div>
+  <div class="ctx-item" onclick="setDay('leave')">📝 ลา</div>
+  <div class="ctx-item" onclick="setDay('absent')">❌ ขาดงาน</div>
+  <div class="ctx-item" onclick="setDay('none')">🔄 รีเซ็ต</div>
+</div>
+
+<script>
+const DAILY_WAGE = 604.50;
+const HOLIDAY_WAGE = 1209.00;
+const ABSENT_PENALTY = 500;
+
+const COMPANY_HOLIDAYS_2569 = [
+  { date: '2026-01-01', name: 'วันขึ้นปีใหม่' },
+  { date: '2026-03-03', name: 'วันมาฆบูชา' },
+  { date: '2026-04-13', name: 'วันสงกรานต์' },
+  { date: '2026-04-14', name: 'วันสงกรานต์' },
+  { date: '2026-04-15', name: 'วันสงกรานต์' },
+  { date: '2026-05-01', name: 'วันแรงงาน' },
+  { date: '2026-05-31', name: 'วันวิสาขบูชา' },
+  { date: '2026-07-28', name: 'วันเฉลิมฯ ร.10' },
+  { date: '2026-07-29', name: 'วันอาสาฬหบูชา' },
+  { date: '2026-08-12', name: 'วันแม่' },
+  { date: '2026-10-23', name: 'วันปิยมหาราช' },
+  { date: '2026-12-05', name: 'วัน ร.9' },
+  { date: '2026-12-31', name: 'วันสิ้นปี' },
+];
+
+const holidayMap = {};
+COMPANY_HOLIDAYS_2569.forEach(h => { holidayMap[h.date] = h.name; });
+
+const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+let dayStatus = JSON.parse(localStorage.getItem('dayStatus') || '{}');
+let expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+let curYear = 2026;
+let curMonth = new Date().getMonth();
+let ctxDate = null;
+
+function saveData() {
+  localStorage.setItem('dayStatus', JSON.stringify(dayStatus));
+  localStorage.setItem('expenses', JSON.stringify(expenses));
+}
+
+function dateKey(y, m, d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function isHoliday(key) { return !!holidayMap[key]; }
+
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const firstDay = new Date(curYear, curMonth, 1).getDay();
+  const daysInMonth = new Date(curYear, curMonth+1, 0).getDate();
+  
+  document.getElementById('monthTitle').textContent = `${THAI_MONTHS[curMonth]} ${curYear+543}`;
+  
+  const prevM = curMonth === 0 ? 11 : curMonth - 1;
+  const prevY = curMonth === 0 ? curYear - 1 : curYear;
+  document.getElementById('periodText').textContent = `รอบจ่าย: 16 ${THAI_MONTHS[prevM]} – 15 ${THAI_MONTHS[curMonth]}`;
+
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div');
+    el.className = 'day-cell empty';
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = dateKey(curYear, curMonth, d);
+    const status = dayStatus[key] || 'none';
+    const isHol = isHoliday(key);
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    if (status !== 'none') cell.classList.add(status);
+    else if (isHol) cell.classList.add('holiday');
+    
+    cell.innerHTML = `<div class="day-num">${d}</div>`;
+    if (isHol) cell.innerHTML += `<div style="font-size:8px;color:#fca5a5">${holidayMap[key].replace('วัน','')}</div>`;
+    
+    cell.onclick = (e) => {
+      ctxDate = key;
+      const menu = document.getElementById('ctxMenu');
+      menu.style.display = 'block';
+      menu.style.left = e.clientX + 'px';
+      menu.style.top = e.clientY + 'px';
+      e.stopPropagation();
+    };
+    grid.appendChild(cell);
+  }
+  updateSummary();
+}
+
+function setDay(status) {
+  if (status === 'none') delete dayStatus[ctxDate];
+  else dayStatus[ctxDate] = status;
+  saveData();
+  renderCalendar();
+  document.getElementById('ctxMenu').style.display = 'none';
+}
+
+function updateSummary() {
+  const periodDays = [];
+  const pm = curMonth === 0 ? 11 : curMonth - 1;
+  const py = curMonth === 0 ? curYear - 1 : curYear;
+  const daysInPrev = new Date(py, pm+1, 0).getDate();
+  for (let d = 16; d <= daysInPrev; d++) periodDays.push(dateKey(py, pm, d));
+  for (let d = 1; d <= 15; d++) periodDays.push(dateKey(curYear, curMonth, d));
+
+  let pWork = 0, pHwk = 0, pLeave = 0, pAbsent = 0;
+  periodDays.forEach(k => {
+    const s = dayStatus[k] || 'none';
+    if (s === 'worked') pWork++;
+    else if (s === 'work-holiday') pHwk++;
+    else if (s === 'leave') pLeave++;
+    else if (s === 'absent') pAbsent++;
+  });
+
+  const wage = pWork * DAILY_WAGE;
+  const hWage = pHwk * HOLIDAY_WAGE;
+  
+  // Diligence
+  const totalOff = pLeave + pAbsent;
+  let dBonus = 0;
+  if (pAbsent === 0) {
+    if (totalOff === 0) dBonus = 2418;
+    else if (totalOff === 1) dBonus = 1813.5;
+    else if (totalOff === 2) dBonus = 1209;
+    else if (totalOff === 3) dBonus = 604.5;
+  }
+
+  const income = wage + hWage + dBonus;
+  const penalty = pAbsent * ABSENT_PENALTY;
+  const expTotal = expenses.reduce((s, e) => s + e.amount, 0);
+  const net = income - penalty - expTotal;
+
+  document.getElementById('s-work').textContent = pWork + ' วัน';
+  document.getElementById('s-holiday-work').textContent = pHwk + ' วัน';
+  document.getElementById('s-absent').textContent = pAbsent + ' วัน';
+  
+  document.getElementById('diligence-display').innerHTML = `
+    <div class="diligence-box ${dBonus > 0 ? 'partial' : 'none'}">
+      <div>เบี้ยขยัน: ฿${dBonus.toLocaleString()}</div>
+    </div>`;
+
+  document.getElementById('total-income-display').textContent = `฿${income.toLocaleString()}`;
+  
+  document.getElementById('net-breakdown').innerHTML = `
+    <div class="net-box ${net >= 0 ? 'positive' : 'negative'}">
+      <div class="net-value">฿${net.toLocaleString()}</div>
+    </div>`;
+    
+  renderExpenses();
+}
+
+function addExpense() {
+  const name = document.getElementById('exp-name').value;
+  const amt = parseFloat(document.getElementById('exp-amount').value);
+  if (name && amt) {
+    expenses.push({ id: Date.now(), name, amount: amt });
+    saveData();
+    updateSummary();
+  }
+}
+
+function renderExpenses() {
+  const list = document.getElementById('expense-list');
+  list.innerHTML = expenses.map(e => `<div class="stat-row"><span>${e.name}</span><span class="red">฿${e.amount}</span></div>`).join('');
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+document.getElementById('prevMonth').onclick = () => { curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderCalendar(); };
+document.getElementById('nextMonth').onclick = () => { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderCalendar(); };
+document.addEventListener('click', () => document.getElementById('ctxMenu').style.display = 'none');
+
+renderCalendar();
+</script>
+</body>
+</html>
